@@ -1,0 +1,25 @@
+name: llama_qlora_cml
+on: 
+  push:
+    branches: [ main ]
+    paths:
+      - 'train.py'
+      - 'trainer.py'
+      - 'requirements.txt'
+      - 'Dockerfile'
+
+jobs:
+  train:
+    runs-on: [self-hosted, cml, gpu, llama, qlora]
+    steps:
+      - uses: actions/checkout@v2
+      - name: cml_run
+        run: |
+      
+          echo "## Training Logs" > report.md
+          python trainer.py | sed "s/'/\"/g" | jq '.' >> report.md
+
+          echo "## GPU Metrics" >> report.md
+          cml publish gpu_metrics.png --md  >> report.md
+
+          cml send-comment report.md
